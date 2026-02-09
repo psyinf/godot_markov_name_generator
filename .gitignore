@@ -1,11 +1,11 @@
-# Godot 4+ specific ignores
+# Godot ignores
 .godot/
 .nomedia
-
-# Godot-specific ignores
+*.import
 .import/
 export.cfg
 export_credentials.cfg
+export_presets.cfg
 
 # Imported translations (automatically generated from CSV files)
 *.translation
@@ -14,3 +14,25 @@ export_credentials.cfg
 .mono/
 data_*/
 mono_crash.*.json
+
+# Build artifacts
+bin/
+build/
+*.o
+*.os
+*.so
+*.dll
+*.dylib
+*.lib
+*.a
+
+# SCons
+.scons_cache/
+.sconsign*.dblite
+*.pyc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store

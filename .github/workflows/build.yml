@@ -1,0 +1,147 @@
+name: Build GDExtension
+
+on:
+  push:
+    branches: [ main, master ]
+    tags:
+      - 'v*'
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      
+      - name: Install SCons
+        run: pip install scons
+      
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+      
+      - name: Build Debug
+        run: scons platform=windows target=template_debug
+      
+      - name: Build Release
+        run: scons platform=windows target=template_release
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-binaries
+          path: demo/addons/markov_names/bin/*.dll
+
+  build-linux:
+    runs-on: ubuntu-20.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential scons pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev
+      
+      - name: Build Debug
+        run: scons platform=linux target=template_debug
+      
+      - name: Build Release
+        run: scons platform=linux target=template_release
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-binaries
+          path: demo/addons/markov_names/bin/*.so
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      
+      - name: Install SCons
+        run: pip install scons
+      
+      - name: Build Debug
+        run: scons platform=macos target=template_debug arch=universal
+      
+      - name: Build Release
+        run: scons platform=macos target=template_release arch=universal
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-binaries
+          path: demo/addons/markov_names/bin/*.framework
+
+  package-addon:
+    needs: [build-windows, build-linux, build-macos]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-binaries
+          path: artifacts/windows-binaries
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-binaries
+          path: artifacts/linux-binaries
+      
+      - uses: actions/download-artifact@v4
+        with:
+          name: macos-binaries
+          path: artifacts/macos-binaries
+      
+      - name: Package addon
+        run: |
+          mkdir -p package/addons/markov_names/bin
+          
+          # Copy gdextension config
+          cp demo/addons/markov_names/markov_names.gdextension package/addons/markov_names/
+          
+          # Copy all binaries
+          cp -r artifacts/windows-binaries/* package/addons/markov_names/bin/ || true
+          cp -r artifacts/linux-binaries/* package/addons/markov_names/bin/ || true
+          cp -r artifacts/macos-binaries/* package/addons/markov_names/bin/ || true
+          
+          # Copy documentation if exists
+          [ -f LICENSE ] && cp LICENSE package/addons/markov_names/ || true
+          [ -f USAGE.md ] && cp USAGE.md package/addons/markov_names/README.md || true
+          
+          # Create zip
+          cd package && zip -r ../markov_names.zip addons/
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: addon-package
+          path: markov_names.zip
+      
+      # Only create release on tags
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: markov_names.zip
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

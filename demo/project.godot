@@ -1,0 +1,13 @@
+; Engine configuration file.
+
+config_version=5
+
+[application]
+
+config/name="Markov Name Generator Demo"
+run/main_scene="res://demo_scene.tscn"
+config/features=PackedStringArray("4.2", "Forward Plus")
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/markov_names/markov_names.gdextension")
