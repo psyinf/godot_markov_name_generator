@@ -22,6 +22,10 @@ void MarkovGenerator::_bind_methods() {
     ClassDB::bind_method(D_METHOD("set_seed", "seed"), &MarkovGenerator::set_seed);
     ClassDB::bind_method(D_METHOD("get_seed"), &MarkovGenerator::get_seed);
     ADD_PROPERTY(PropertyInfo(Variant::INT, "seed"), "set_seed", "get_seed");
+    
+    ClassDB::bind_method(D_METHOD("set_frequency_map", "map"), &MarkovGenerator::set_frequency_map);
+    ClassDB::bind_method(D_METHOD("get_frequency_map"), &MarkovGenerator::get_frequency_map);
+    ADD_PROPERTY(PropertyInfo(Variant::OBJECT, "frequency_map", PROPERTY_HINT_RESOURCE_TYPE, "MarkovFrequencyMap"), "set_frequency_map", "get_frequency_map");
 
     ClassDB::bind_method(D_METHOD("generate", "min_length", "max_length"), 
                          &MarkovGenerator::generate);
@@ -35,6 +39,14 @@ void MarkovGenerator::set_seed(int s) {
 
 int MarkovGenerator::get_seed() const {
     return static_cast<int>(seed);
+}
+
+void MarkovGenerator::set_frequency_map(const Ref<MarkovFrequencyMap> &map) {
+    frequency_map = map;
+}
+
+Ref<MarkovFrequencyMap> MarkovGenerator::get_frequency_map() const {
+    return frequency_map;
 }
 
 String MarkovGenerator::generate(int min_length, int max_length) {

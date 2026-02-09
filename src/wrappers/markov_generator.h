@@ -32,6 +32,9 @@ public:
 
     void set_seed(int seed);
     int get_seed() const;
+    
+    void set_frequency_map(const Ref<MarkovFrequencyMap> &map);
+    Ref<MarkovFrequencyMap> get_frequency_map() const;
 
     /// @brief Generate a name using the assigned frequency map
     /// @param min_length Minimum length

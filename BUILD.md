@@ -2,52 +2,93 @@
 
 ## Prerequisites
 
-1. **Python 3.6+** and **SCons**
+1. **CMake 3.21+**
    ```powershell
-   pip install scons
+   # Check version
+   cmake --version
    ```
 
 2. **C++ Compiler**
-   - Windows: Visual Studio 2019+ or MinGW
+   - Windows: Visual Studio 2019+ or Visual Studio Build Tools
    - Linux: GCC 9+ or Clang
-   - macOS: Xcode
+   - macOS: Xcode Command Line Tools
 
 3. **Git** (for submodules)
 
 ## Initial Setup
 
 ```powershell
-# Initialize godot-cpp submodule
-git submodule add -b 4.2 https://github.com/godotengine/godot-cpp.git
+# Clone repository with submodules
+git clone --recursive https://github.com/yourusername/MarkovNameGen.git
+cd MarkovNameGen
+
+# Or if already cloned, initialize submodules
 git submodule update --init --recursive
 ```
 
-## Build Commands
+## Build Commands (Using CMake Presets)
 
 ### Windows
 
 ```powershell
 # Debug
-scons platform=windows target=template_debug
+cmake --preset windows-debug
+cmake --build --preset windows-debug
 
 # Release
-scons platform=windows target=template_release
-
-# Both
-scons platform=windows target=template_debug && scons platform=windows target=template_release
+cmake --preset windows-release
+cmake --build --preset windows-release
 ```
 
 ### Linux
 
 ```bash
-scons platform=linux target=template_debug
-scons platform=linux target=template_release
+# Debug
+cmake --preset linux-debug
+cmake --build --preset linux-debug
+
+# Release
+cmake --preset linux-release
+cmake --build --preset linux-release
 ```
 
 ### macOS
 
 ```bash
-scons platform=macos target=template_debug arch=universal
+# Debug (Universal Binary: x86_64 + arm64)
+cmake --preset macos-debug
+cmake --build --preset macos-debug
+
+# Release (Universal Binary)
+cmake --preset macos-release
+cmake --build --preset macos-release
+```
+
+## Testing in Godot
+
+After building, open the demo project:
+
+1. Open Godot 4.5+
+2. Import/Open the `demo/project.godot` file
+3. The extension should load automatically
+4. Check Output tab for any errors
+
+The built libraries are placed in:
+```
+demo/addons/markov_names/bin/
+├── libmarkov_names.windows.template_debug.x86_64.dll
+├── libmarkov_names.windows.template_release.x86_64.dll
+├── libmarkov_names.linux.template_debug.x86_64.so
+├── libmarkov_names.linux.template_release.x86_64.so
+├── libmarkov_names.macos.template_debug.universal.framework/
+└── libmarkov_names.macos.template_release.universal.framework/
+```
+
+## Legacy Build (SCons)
+
+**Note:** SCons is no longer supported with godot-cpp 4.5+. Use CMake instead.
+
+## Troubleshooting
 scons platform=macos target=template_release arch=universal
 ```
 

@@ -4,7 +4,8 @@ func _ready():
 	print("=== Markov Name Generator Demo ===\n")
 	
 	# Create a frequency map with depth 2
-	var freq_map = MarkovFrequencyMap.new(2)  # Use bigrams
+	var freq_map = MarkovFrequencyMap.new()
+	freq_map.depth = 2  # Use bigrams
 	
 	# Train with sample names
 	var training_names = [
@@ -29,7 +30,8 @@ func _ready():
 		print("Failed to save model!")
 	
 	# Create a generator with the frequency map
-	var generator = MarkovGenerator.new(freq_map)
+	var generator = MarkovGenerator.new()
+	generator.frequency_map = freq_map
 	generator.set_seed(12345)  # For reproducible results
 	
 	# Generate names
@@ -53,7 +55,8 @@ func _ready():
 		print("Size: ", loaded_map.size())
 		
 		# Use with a new generator
-		var gen2 = MarkovGenerator.new(loaded_map)
+		var gen2 = MarkovGenerator.new()
+		gen2.frequency_map = loaded_map
 		var name2 = gen2.generate(5, 8)
 		print("Generated from loaded model: ", name2)
 	else:

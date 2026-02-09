@@ -17,21 +17,18 @@ jobs:
         with:
           submodules: recursive
       
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      
-      - name: Install SCons
-        run: pip install scons
-      
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
       
       - name: Build Debug
-        run: scons platform=windows target=template_debug
+        run: |
+          cmake --preset windows-debug
+          cmake --build --preset windows-debug
       
       - name: Build Release
-        run: scons platform=windows target=template_release
+        run: |
+          cmake --preset windows-release
+          cmake --build --preset windows-release
       
       - uses: actions/upload-artifact@v4
         with:
@@ -45,20 +42,20 @@ jobs:
         with:
           submodules: recursive
       
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential scons pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev
+          sudo apt-get install -y build-essential cmake pkg-config libx11-dev libxcursor-dev libxinerama-dev libgl1-mesa-dev libglu-dev libasound2-dev libpulse-dev libudev-dev libxi-dev libxrandr-dev
       
       - name: Build Debug
-        run: scons platform=linux target=template_debug
+        run: |
+          cmake --preset linux-debug
+          cmake --build --preset linux-debug
       
       - name: Build Release
-        run: scons platform=linux target=template_release
+        run: |
+          cmake --preset linux-release
+          cmake --build --preset linux-release
       
       - uses: actions/upload-artifact@v4
         with:
@@ -72,18 +69,15 @@ jobs:
         with:
           submodules: recursive
       
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      
-      - name: Install SCons
-        run: pip install scons
-      
       - name: Build Debug
-        run: scons platform=macos target=template_debug arch=universal
+        run: |
+          cmake --preset macos-debug
+          cmake --build --preset macos-debug
       
       - name: Build Release
-        run: scons platform=macos target=template_release arch=universal
+        run: |
+          cmake --preset macos-release
+          cmake --build --preset macos-release
       
       - uses: actions/upload-artifact@v4
         with:

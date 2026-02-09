@@ -8,20 +8,15 @@
 
 using namespace godot;
 
-MarkovFrequencyMap::MarkovFrequencyMap() {
-    impl = new markov::FrequencyMap(3);
+MarkovFrequencyMap::MarkovFrequencyMap() 
+    : impl(std::make_unique<markov::FrequencyMap>(3)) {
 }
 
-MarkovFrequencyMap::MarkovFrequencyMap(int depth) {
-    impl = new markov::FrequencyMap(depth);
+MarkovFrequencyMap::MarkovFrequencyMap(int depth) 
+    : impl(std::make_unique<markov::FrequencyMap>(depth)) {
 }
 
-MarkovFrequencyMap::~MarkovFrequencyMap() {
-    if (impl) {
-        delete impl;
-        impl = nullptr;
-    }
-}
+MarkovFrequencyMap::~MarkovFrequencyMap() = default;
 
 void MarkovFrequencyMap::_bind_methods() {
     ClassDB::bind_method(D_METHOD("add", "word"), &MarkovFrequencyMap::add);
@@ -30,8 +25,8 @@ void MarkovFrequencyMap::_bind_methods() {
     ClassDB::bind_method(D_METHOD("size"), &MarkovFrequencyMap::size);
     
     ClassDB::bind_method(D_METHOD("get_depth"), &MarkovFrequencyMap::get_depth);
-    ADD_PROPERTY(PropertyInfo(Variant::INT, "depth", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_READ_ONLY), 
-                 "", "get_depth");
+    ClassDB::bind_method(D_METHOD("set_depth", "depth"), &MarkovFrequencyMap::set_depth);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "depth"), "set_depth", "get_depth");
     
     ClassDB::bind_method(D_METHOD("get_data"), &MarkovFrequencyMap::get_data);
     ClassDB::bind_method(D_METHOD("set_data", "data"), &MarkovFrequencyMap::set_data);
@@ -50,6 +45,10 @@ void MarkovFrequencyMap::clear() {
 
 int MarkovFrequencyMap::get_depth() const {
     return impl->get_depth();
+}
+
+void MarkovFrequencyMap::set_depth(int depth) {
+    impl = std::make_unique<markov::FrequencyMap>(depth);
 }
 
 void MarkovFrequencyMap::load_from_file(const String &path) {

@@ -7,6 +7,7 @@
 #include <godot_cpp/variant/dictionary.hpp>
 #include <vector>
 #include <string>
+#include <memory>
 
 // Forward declare internal implementation
 namespace markov {
@@ -22,7 +23,7 @@ class MarkovFrequencyMap : public Resource {
     GDCLASS(MarkovFrequencyMap, Resource)
 
 private:
-    markov::FrequencyMap* impl;  // PIMPL pattern - actual implementation
+    std::unique_ptr<markov::FrequencyMap> impl;  // PIMPL pattern - actual implementation
 
 protected:
     static void _bind_methods();
@@ -36,6 +37,7 @@ public:
     void add(const String &word);
     void clear();
     int get_depth() const;
+    void set_depth(int depth);
     void load_from_file(const String &path);
     int size() const;
     
@@ -44,7 +46,7 @@ public:
     void set_data(const Dictionary &data);
     
     // Internal access (not exposed to GDScript)
-    markov::FrequencyMap* get_impl() const { return impl; }
+    markov::FrequencyMap* get_impl() const { return impl.get(); }
 };
 
 } // namespace godot
