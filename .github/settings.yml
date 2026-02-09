@@ -1,0 +1,15 @@
+# Branch protection settings
+branches:
+  - name: main
+    protection:
+      required_pull_request_reviews:
+        required_approving_review_count: 1
+      required_linear_history: true
+      enforce_admins: false
+      restrictions: null
+
+# Repository settings
+repository:
+  allow_squash_merge: true
+  allow_merge_commit: false
+  allow_rebase_merge: true
